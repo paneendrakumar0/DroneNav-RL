@@ -8,6 +8,14 @@ DroneNav-RL extends
 complete obstacle-navigation task. It runs without physical hardware and keeps
 the learning policy above a conventional velocity PID flight controller.
 
+## Project Snapshot
+
+| | |
+| --- | --- |
+| **My work** | Built the navigation environment, range-sensor observation model, reward design, curriculum, domain randomization, baselines, evaluation tools, and tests |
+| **Stack** | Python, PyBullet, Gymnasium, Stable-Baselines3 PPO, NumPy |
+| **Demo** | Install the package, then follow [Visualize](#visualize) for an interactive flight or [Evaluate](#evaluate) for reproducible metrics |
+
 ## Highlights
 
 - Seeded 3D obstacle-course generation with physical walls and collisions
