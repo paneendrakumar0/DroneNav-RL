@@ -45,3 +45,28 @@ def test_collision_ends_episode():
         assert environment._computeTerminated()
     finally:
         environment.close()
+
+
+def test_leaving_flight_volume_is_penalized_and_truncated():
+    environment = NavigationAviary(difficulty=0)
+    try:
+        environment.reset(seed=5)
+        outside_position = [
+            0.0,
+            0.0,
+            environment.course_config.ceiling_height + 0.1,
+        ]
+        p.resetBasePositionAndOrientation(
+            int(environment.DRONE_IDS[0]),
+            outside_position,
+            [0.0, 0.0, 0.0, 1.0],
+            physicsClientId=environment.CLIENT,
+        )
+        environment._updateAndStoreKinematicInformation()
+        environment._previous_distance = environment._distance_to_goal()
+
+        assert environment._is_outside_arena()
+        assert environment._computeTruncated()
+        assert environment._computeReward() <= -environment.OUT_OF_BOUNDS_PENALTY
+    finally:
+        environment.close()

@@ -20,6 +20,8 @@ class NavigationAviary(BaseRLAviary):
     GOAL_RADIUS = 0.22
     EPISODE_LENGTH_SECONDS = 20.0
     WALL_THICKNESS = 0.05
+    OUT_OF_BOUNDS_PENALTY = 10.0
+    TIMEOUT_PENALTY = 2.0
 
     def __init__(
         self,
@@ -282,24 +284,34 @@ class NavigationAviary(BaseRLAviary):
             reward += 10.0
         if self._has_collision():
             reward -= 10.0
+        elif self._is_outside_arena():
+            reward -= self.OUT_OF_BOUNDS_PENALTY
+        elif self._has_timed_out():
+            reward -= self.TIMEOUT_PENALTY
         return float(reward)
 
     def _computeTerminated(self) -> bool:
         return self._distance_to_goal() <= self.GOAL_RADIUS or self._has_collision()
 
     def _computeTruncated(self) -> bool:
+        return self._is_outside_arena() or self._has_timed_out()
+
+    def _is_outside_arena(self) -> bool:
+        """Return whether the drone has left the navigable flight volume."""
         position = self.pos[0]
         extent = self.course_config.arena_half_extent
-        outside_arena = (
+        return bool(
             abs(position[0]) > extent
             or abs(position[1]) > extent
             or position[2] < 0.05
             or position[2] > self.course_config.ceiling_height
         )
-        timed_out = (
+
+    def _has_timed_out(self) -> bool:
+        """Return whether the episode has exhausted its simulation time."""
+        return bool(
             self.step_counter / self.PYB_FREQ >= self.EPISODE_LENGTH_SECONDS
         )
-        return bool(outside_arena or timed_out)
 
     def _computeInfo(self) -> dict[str, Any]:
         distance = self._distance_to_goal()
