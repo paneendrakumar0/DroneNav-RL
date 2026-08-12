@@ -47,7 +47,7 @@ def test_collision_ends_episode():
         environment.close()
 
 
-def test_leaving_flight_volume_is_penalized_and_truncated():
+def test_leaving_flight_volume_is_penalized_and_terminated():
     environment = NavigationAviary(difficulty=0)
     try:
         environment.reset(seed=5)
@@ -66,7 +66,8 @@ def test_leaving_flight_volume_is_penalized_and_truncated():
         environment._previous_distance = environment._distance_to_goal()
 
         assert environment._is_outside_arena()
-        assert environment._computeTruncated()
+        assert environment._computeTerminated()
+        assert not environment._computeTruncated()
         assert environment._computeReward() <= -environment.OUT_OF_BOUNDS_PENALTY
     finally:
         environment.close()

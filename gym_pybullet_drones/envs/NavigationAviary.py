@@ -291,10 +291,14 @@ class NavigationAviary(BaseRLAviary):
         return float(reward)
 
     def _computeTerminated(self) -> bool:
-        return self._distance_to_goal() <= self.GOAL_RADIUS or self._has_collision()
+        return (
+            self._distance_to_goal() <= self.GOAL_RADIUS
+            or self._has_collision()
+            or self._is_outside_arena()
+        )
 
     def _computeTruncated(self) -> bool:
-        return self._is_outside_arena() or self._has_timed_out()
+        return self._has_timed_out()
 
     def _is_outside_arena(self) -> bool:
         """Return whether the drone has left the navigable flight volume."""
