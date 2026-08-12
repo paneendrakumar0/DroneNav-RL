@@ -152,7 +152,7 @@ The 27-value observation contains:
 The four-value action contains:
 
 - Desired velocity direction: x, y, z
-- Speed fraction
+- Normalized speed command, mapped continuously from `[-1, 1]` to `[0, 1]`
 
 Example:
 

@@ -223,6 +223,17 @@ class NavigationAviary(BaseRLAviary):
             dtype=np.float32,
         )
 
+    def _preprocessAction(self, action: np.ndarray) -> np.ndarray:
+        """Map normalized navigation speed to a non-negative PID command."""
+        navigation_action = np.asarray(action, dtype=np.float32).copy()
+        navigation_action[:, 3] = self._speed_fraction(navigation_action[:, 3])
+        return super()._preprocessAction(navigation_action)
+
+    @staticmethod
+    def _speed_fraction(command: np.ndarray) -> np.ndarray:
+        """Map the policy's ``[-1, 1]`` speed channel continuously to ``[0, 1]``."""
+        return (np.clip(command, -1.0, 1.0) + 1.0) / 2.0
+
     def _computeObs(self) -> np.ndarray:
         state = self._getDroneStateVector(0)
         position = state[0:3]

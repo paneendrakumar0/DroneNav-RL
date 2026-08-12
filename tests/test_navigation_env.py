@@ -27,6 +27,15 @@ def test_seed_reproduces_obstacle_layout():
         environment.close()
 
 
+def test_normalized_speed_command_maps_continuously_to_fraction():
+    commands = np.array([-1.0, 0.0, 1.0], dtype=np.float32)
+
+    np.testing.assert_allclose(
+        NavigationAviary._speed_fraction(commands),
+        [0.0, 0.5, 1.0],
+    )
+
+
 def test_collision_ends_episode():
     environment = NavigationAviary()
     try:
