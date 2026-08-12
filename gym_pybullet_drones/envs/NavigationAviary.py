@@ -22,6 +22,7 @@ class NavigationAviary(BaseRLAviary):
     WALL_THICKNESS = 0.05
     OUT_OF_BOUNDS_PENALTY = 10.0
     TIMEOUT_PENALTY = 2.0
+    ALTITUDE_ERROR_WEIGHT = 0.05
 
     def __init__(
         self,
@@ -288,6 +289,8 @@ class NavigationAviary(BaseRLAviary):
 
         reward = 4.0 * progress - 0.01
         reward -= 0.03 * float(np.linalg.norm(self.rpy[0, :2]))
+        goal_altitude = float(self.course_layout.goal[2])
+        reward -= self.ALTITUDE_ERROR_WEIGHT * abs(self.pos[0, 2] - goal_altitude)
         nearest_clearance = float(np.min(self._latest_ranges))
         if nearest_clearance < 0.2:
             reward -= 0.2 * (0.2 - nearest_clearance) / 0.2

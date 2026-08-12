@@ -36,6 +36,36 @@ def test_normalized_speed_command_maps_continuously_to_fraction():
     )
 
 
+def test_reward_penalizes_altitude_error_before_boundary_escape():
+    environment = NavigationAviary(difficulty=0)
+    try:
+        environment.reset(seed=5)
+        goal_altitude = environment.course_layout.goal[2]
+        environment._previous_distance = environment._distance_to_goal()
+        reward_at_goal_altitude = environment._computeReward()
+
+        elevated_position = environment.pos[0].copy()
+        elevated_position[2] = goal_altitude + 0.5
+        p.resetBasePositionAndOrientation(
+            int(environment.DRONE_IDS[0]),
+            elevated_position,
+            [0.0, 0.0, 0.0, 1.0],
+            physicsClientId=environment.CLIENT,
+        )
+        environment._updateAndStoreKinematicInformation()
+        environment._previous_distance = environment._distance_to_goal()
+        reward_above_goal_altitude = environment._computeReward()
+
+        assert reward_above_goal_altitude < reward_at_goal_altitude
+        np.testing.assert_allclose(
+            reward_at_goal_altitude - reward_above_goal_altitude,
+            environment.ALTITUDE_ERROR_WEIGHT * 0.5,
+            atol=1e-6,
+        )
+    finally:
+        environment.close()
+
+
 def test_collision_ends_episode():
     environment = NavigationAviary()
     try:
